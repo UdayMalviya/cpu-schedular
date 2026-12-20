@@ -1,0 +1,11 @@
+# Build artifacts
+build/
+*.o
+*.exe
+
+# Debug files
+*.out
+*.log
+
+# Editor files
+.vscode/
