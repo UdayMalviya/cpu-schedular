@@ -65,4 +65,49 @@ typedef struct {
 } Scheduler;
 
 
-#endif
+/**
+ * @brief Initialize a scheduler instance
+*/
+SchedulerStatus scheduler_init(
+    Scheduler *scheduler,
+    const SchedulerOps *ops,
+    const SchedulerConfig *config
+);
+
+
+/**
+ * @brief Release algorithm-specific state
+ */
+
+void scheduler_destroy(Scheduler *scheduler);
+
+/**
+ * @brief Notify the algorithm about a ready process
+ */
+SchedulerStatus scheduler_on_process_ready(
+    Scheduler *scheduler,
+    Process *process,
+    int64_t current_time
+);
+
+/**
+ * @brief Request the next process
+ */
+
+Process *scheduler_select_next(
+    Scheduler *scheduler,
+    int64_t current_time
+);
+
+/**
+ * Check weather the running process should be preempted
+ */
+
+bool scheduler_should_preempt(
+    Scheduler *scheduler,
+    const Process *running_process,
+    int64_t current_time,
+    int64_t remaining_time
+);
+
+#endif // SCHEDULER_H
