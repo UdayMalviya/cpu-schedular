@@ -1,9 +1,6 @@
 #include <stdio.h>
 
-#include "process.h"
-#include "timeline.h"
-
-int main() {
+int main(void) {
     printf("CPU scheduling Simulator\n");
     printf("Architecture initialization successful\n");
     return 0;
