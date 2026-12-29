@@ -6,12 +6,15 @@ CPPFLAGS = -Iinclude
 
 SRC = $(wildcard src/*.c src/algorithms/*.c)
 
+HEADERS = $(wildcard include/*.h)
+
 TARGET = build/scheduler
 
 .PHONY: all clean run
 
 all: $(TARGET)
-$(TARGET): $(SRC)
+
+$(TARGET): $(SRC) $(HEADERS)
 	mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(SRC) -o $(TARGET)
 
