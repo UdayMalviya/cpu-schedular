@@ -14,7 +14,8 @@ Time units also need a consistent, non-overflow-prone type across processes, tim
 - Define [`ProcessSpec`](../../include/process.h) for immutable input attributes: `pid`, `arrival_time`, `burst_time`, and `priority`.
 - Define [`ProcessState`](../../include/process.h) (`PROCESS_NEW`, `PROCESS_READY`, `PROCESS_RUNNING`, `PROCESS_TERMINATED`) to make lifecycle transitions explicit.
 - Define [`Process`](../../include/process.h) wrapping `ProcessSpec` alongside mutable execution fields: `remaining_time`, `first_start_time`, `completion_time`, `state`, and `has_started`.
-- Define [`TimelineSegment`](../../include/timeline.h) (`pid`, `start_time`, `end_time`) to record contiguous execution slices for Gantt/timeline output and analysis.
+- Define [`TimelineSegment`](../../include/timeline.h) (`type`, `pid`, `start_time`, `end_time`) using `TimelineSegmentType` (`TIMELINE_PROCESS`, `TIMELINE_IDLE`, `TIMELINE_CONTEXT_SWITCH`) and sentinel `TIMELINE_NO_PID` (`-1`) for non-process segments to record contiguous execution slices for Gantt/timeline output and analysis.
+- Define [`Timeline`](../../include/timeline.h) (`const TimelineSegment *segments`, `size_t size`) as a borrowed read-only view over the timeline storage.
 - Use signed 64-bit integers (`int64_t`) for all time fields (and `SchedulerConfig.time_quantum`).
 
 ## Alternatives Considered
