@@ -10,7 +10,7 @@ typedef struct {
     int pid;
     int64_t arrival_time;
     int64_t burst_time;
-    int priority;
+    int priority; /**< Scheduling priority (lower value = higher priority). */
 
 } ProcessSpec;
 
@@ -24,7 +24,7 @@ typedef enum{
     PROCESS_TERMINATED
 } ProcessState;
 
-// mUtable execution info
+// Mutable execution info
 typedef struct {
     ProcessSpec spec;
     int64_t remaining_time;
