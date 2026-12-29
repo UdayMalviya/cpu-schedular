@@ -9,7 +9,8 @@
  * @brief Initializes a ready queue with the given capacity.
  *
  * Allocates the internal pointer array. The caller must eventually call
-*/
+ * ready_queue_destroy() to release the allocation.
+ */
 ReadyQueueStatus ready_queue_init(ReadyQueue *queue, size_t capacity) {
     if (queue == NULL || capacity == 0)
         return READY_QUEUE_INVALID_ARGUMENT;
@@ -135,10 +136,10 @@ bool ready_queue_is_full(const ReadyQueue *queue) {
 /**
  * @brief Returns the number of processes currently in the queue.
  *
- * Returns 0 if queue is NULL.
+ * Returns 0 if queue is NULL or uninitialized/destroyed.
  */
 size_t ready_queue_size(const ReadyQueue *queue) {
-    if (queue == NULL)
+    if (queue == NULL || queue->items == NULL)
         return 0;
 
     return queue->size;

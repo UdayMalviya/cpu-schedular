@@ -111,7 +111,7 @@ bool ready_queue_is_full(const ReadyQueue *queue);
 /**
  * @brief Returns the current number of processes in the queue.
  *
- * @param queue Pointer to a queue. Returns 0 if NULL.
+ * @param queue Pointer to a queue. Returns 0 if NULL or uninitialized.
  * @return Current element count.
  */
 size_t ready_queue_size(const ReadyQueue *queue);
