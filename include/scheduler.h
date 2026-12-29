@@ -2,6 +2,7 @@
 #define SCHEDULER_H
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include "process.h"
@@ -20,12 +21,15 @@ typedef enum
 /**
  * @brief Configuration shared with scheduling algorithms.
  *
- * Algorithms that do not require a time quantum can ignore it.
- * Round Robin requires a positive time_quantum.
+ * Algorithms that do not require a field can ignore it.
+ * - Round Robin requires a positive `time_quantum`.
+ * - Algorithms backed by a fixed-capacity ReadyQueue (e.g., FCFS, RR) require
+ *   a positive `max_processes`.
  */
 typedef struct
 {
     int64_t time_quantum;
+    size_t max_processes;
 } SchedulerConfig;
 
 /**
@@ -58,6 +62,10 @@ typedef struct
      * @brief Notify the algorithm that a process has entered
      *        the ready state.
      *
+     * When a running process is preempted at timestamp `t` and new processes
+     * also arrive at `t`, the simulation engine calls this callback for all
+     * newly arrived processes before re-enqueuing the preempted process.
+     *
      * @param state        Algorithm-specific state.
      * @param process      Process becoming ready.
      * @param current_time Simulation time of the event.
@@ -71,8 +79,12 @@ typedef struct
     /**
      * @brief Select the next process to execute.
      *
+     * `current_time` is the exact dispatch start time after any context-switch
+     * cost has elapsed, allowing slice-tracking algorithms (e.g., Round Robin)
+     * to record the start of the new time slice accurately.
+     *
      * @param state        Algorithm-specific state.
-     * @param current_time Current simulation time.
+     * @param current_time Dispatch start time in the simulation.
      * @return Selected process, or NULL if no process is ready.
      */
     Process *(*select_next)(
@@ -82,6 +94,10 @@ typedef struct
     /**
      * @brief Determine whether the running process should be
      *        preempted.
+     *
+     * Note: Returning `false` cannot distinguish "do not preempt" from an
+     * internal error; invalid arguments and non-positive `remaining_time` also
+     * return `false` via scheduler_should_preempt().
      *
      * @param state           Algorithm-specific state.
      * @param running_process Currently running process.
