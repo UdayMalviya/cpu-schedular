@@ -148,3 +148,38 @@ TimelineBufferStatus timeline_buffer_append(
 
     return TIMELINE_BUFFER_OK;
 }
+
+TimelineBufferStatus timeline_buffer_get(
+    const TimelineBuffer *buffer,
+    size_t index,
+    const TimelineSegment **segment)
+{
+    if (segment == NULL)
+    {
+        return TIMELINE_BUFFER_INVALID_ARGUMENT;
+    }
+
+    *segment = NULL;
+
+    if (buffer == NULL ||
+        buffer->segments == NULL ||
+        buffer->capacity == 0 ||
+        index >= buffer->size)
+    {
+        return TIMELINE_BUFFER_INVALID_ARGUMENT;
+    }
+
+    *segment = &buffer->segments[index];
+
+    return TIMELINE_BUFFER_OK;
+}
+
+size_t timeline_buffer_size(const TimelineBuffer *buffer)
+{
+    if (buffer == NULL || buffer->segments == NULL || buffer->capacity == 0)
+    {
+        return 0;
+    }
+
+    return buffer->size;
+}

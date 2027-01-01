@@ -71,30 +71,29 @@ TimelineBufferStatus timeline_buffer_append(
 
 
 /**
- * @brief Retrive a timeline segment by index.
- * 
- * The returned pointer is borrowed and remains valid only while
- * the underlying buffer allocation remains unchanged.
- * 
- * @param buffer Source buffer.
- * @param index  Segment index.
- * @param segment Output pointer to the stored segment.
- * @return TimelineBufferStatus.
+ * @brief Retrieve a timeline segment by index.
+ *
+ * Sets `*segment` to NULL on failure. The returned pointer is borrowed and
+ * remains valid only while the underlying buffer allocation remains unchanged
+ * (appending may trigger reallocation and invalidate it).
+ *
+ * @param buffer  Initialized source buffer. Must not be NULL.
+ * @param index   Segment index (must be less than buffer->size).
+ * @param segment Output pointer receiving the stored segment. Must not be NULL.
+ * @return TIMELINE_BUFFER_OK on success, or TIMELINE_BUFFER_INVALID_ARGUMENT if
+ *         buffer is NULL/uninitialized, segment is NULL, or index is out of range.
  */
 TimelineBufferStatus timeline_buffer_get(
     const TimelineBuffer *buffer,
     size_t index,
-    const TimelineSegment **segment
-);
+    const TimelineSegment **segment);
 
 /**
  * @brief Get the number of stored timeline segments.
- * 
+ *
  * @param buffer Source buffer.
- * @param Number of segments, or zero for an invalid buffer.
+ * @return Number of segments, or 0 if buffer is NULL or uninitialized.
  */
-size_t timeline_buffer_size(
-    const TimelineBuffer *buffer
-);
+size_t timeline_buffer_size(const TimelineBuffer *buffer);
 
 #endif /* TIMELINE_BUFFER_H */
