@@ -10,6 +10,9 @@ This directory documents the key architectural decisions made for the CPU Schedu
 | [0002](0002-separate-immutable-spec-from-runtime-process-state.md) | Separate Immutable Process Specification from Runtime State | Accepted | 2026-12-20 |
 | [0003](0003-fixed-capacity-non-owning-circular-ready-queue.md) | Use a Fixed-Capacity Non-Owning Circular Ready Queue | Accepted | 2026-12-20 |
 | [0004](0004-vtable-based-scheduler-interface.md) | Use a Vtable-Based Pluggable Scheduler Interface | Accepted | 2026-12-27 |
+| [0005](0005-validated-timeline-buffer-and-readonly-view.md) | Use a Validated Dynamic Timeline Buffer with a Read-Only View | Accepted | 2027-01-01 |
+| [0006](0006-simulation-engine-ownership-and-execution-model.md) | Simulation Engine Ownership and Event-Driven Execution Model | Accepted | 2027-01-01 |
+| [0007](0007-execution-boundary-callback-for-event-driven-scheduling.md) | Add Execution-Boundary Callback for Event-Driven Scheduling | Accepted | 2027-01-01 |
 
 ## Adding a New ADR
 
