@@ -110,6 +110,23 @@ typedef struct
         const Process *running_process,
         int64_t current_time,
         int64_t remaining_time);
+    
+    /**
+ * @brief Determine the maximum continuous execution duration.
+ *
+ * @param state           Algorithm-specific state.
+ * @param running_process Currently running process.
+ * @param current_time    Current simulation time.
+ * @param remaining_time  Remaining execution time.
+ * @return Positive maximum execution duration, or a non-positive
+ *         value indicating an invalid scheduler result.
+ */
+int64_t (*max_run_duration)(
+    void *state,
+    const Process *running_process,
+    int64_t current_time,
+    int64_t remaining_time);
+
 
 } SchedulerOps;
 
@@ -189,4 +206,22 @@ bool scheduler_should_preempt(
     int64_t current_time,
     int64_t remaining_time);
 
+
+/**
+ * @brief Get the maximum continuous execution duration.
+ *
+ * @param scheduler       Scheduler instance.
+ * @param running_process Currently running process.
+ * @param current_time    Current simulation time.
+ * @param remaining_time  Remaining execution time.
+ * @return Positive execution duration, or a non-positive value on error.
+ */
+
+ SchedulerStatus scheduler_max_run_duration(
+    Scheduler *scheduler,
+    const Process *running_process,
+    int64_t current_time,
+    int64_t remaining_time,
+    int64_t *duration); 
+    
 #endif // SCHEDULER_H

@@ -72,21 +72,26 @@ typedef struct
     int64_t context_switch_cost;
 
     SimulationState state;
+    bool initialized; /**< true after successful simulation_init(); false initially and after destroy. */
 
 } Simulation;
 
 /**
  * @brief Initialize a simulation from immutable process specifications.
  *
- * Copies `specs` into an owned runtime `Process` array and initializes the
- * scheduler and timeline buffer. On failure, partially initialized resources
- * are cleaned up before returning.
+ * Copies `specs` into an owned runtime `Process` array (when `process_count > 0`)
+ * and initializes the scheduler and timeline buffer. On failure, partially
+ * initialized resources are cleaned up before returning.
  *
  * Validation rules:
- * - `simulation` must be zero-initialized (already-initialized instances are
- *   rejected to prevent leaks).
- * - `specs`, `scheduler_ops`, `scheduler_config`, and `simulation_config` must
- *   not be NULL, and `process_count` must be greater than 0.
+ * - `simulation` must be zero-initialized before its first use; instances with
+ *   `initialized == true` or any non-zero/non-NULL resource or state field are
+ *   rejected to prevent leaks.
+ * - `scheduler_ops`, `scheduler_config`, and `simulation_config` must not be
+ *   NULL.
+ * - `process_count == 0` is allowed, and `specs` may be NULL in that case
+ *   (no runtime process array is allocated). When `process_count > 0`, `specs`
+ *   must not be NULL.
  * - `simulation_config->start_time >= 0`, `context_switch_cost >= 0`, and
  *   `initial_timeline_capacity > 0`.
  * - Each spec must have `pid >= 0`, unique PIDs, `burst_time > 0`,
@@ -94,8 +99,9 @@ typedef struct
  *
  * @param simulation        Zero-initialized simulation instance.
  * @param specs             Immutable array of process specifications,
- *                          pre-sorted by non-decreasing arrival_time.
- * @param process_count     Number of entries in `specs` (> 0).
+ *                          pre-sorted by non-decreasing arrival_time. May be
+ *                          NULL when `process_count == 0`.
+ * @param process_count     Number of entries in `specs` (may be 0).
  * @param scheduler_ops     Scheduling algorithm operations vtable.
  * @param scheduler_config  Shared scheduler configuration.
  * @param simulation_config Simulation clock, context-switch, and buffer config.
@@ -114,7 +120,9 @@ SimulationStatus simulation_init(
 /**
  * @brief Execute the initialized simulation until all processes terminate.
  *
- * May only be called when `simulation->state == SIMULATION_NOT_STARTED`.
+ * May only be called when `simulation->initialized` is true and
+ * `simulation->state == SIMULATION_NOT_STARTED`. When `process_count == 0`,
+ * completes immediately with an empty timeline.
  *
  * Event ordering at equal timestamp `t`:
  * 1. Process all arrivals at `t`.
@@ -129,9 +137,9 @@ SimulationStatus simulation_init(
  *   `context_switch_cost > 0`.
  *
  * @param simulation Initialized simulation instance.
- * @return SIMULATION_OK on completion, SIMULATION_INVALID_ARGUMENT if NULL or
- *         not in SIMULATION_NOT_STARTED, or an error status on failure (leaving
- *         `state == SIMULATION_FAILED`).
+ * @return SIMULATION_OK on completion, SIMULATION_INVALID_ARGUMENT if NULL,
+ *         uninitialized, or not in SIMULATION_NOT_STARTED, or an error status
+ *         on failure (leaving `state == SIMULATION_FAILED`).
  */
 SimulationStatus simulation_run(Simulation *simulation);
 
@@ -139,8 +147,8 @@ SimulationStatus simulation_run(Simulation *simulation);
  * @brief Release all simulation resources and reset fields to zero/NULL.
  *
  * Frees owned scheduler state, runtime `processes` array, and `timeline`
- * buffer. Safe to call with NULL or on a zero-initialized / already-destroyed
- * instance (idempotent).
+ * buffer, and sets `initialized` to false. Safe to call with NULL or on a
+ * zero-initialized / already-destroyed instance (idempotent).
  *
  * @param simulation Simulation instance to destroy. May be NULL (no-op).
  */
@@ -149,7 +157,7 @@ void simulation_destroy(Simulation *simulation);
 /**
  * @brief Retrieve a read-only view of the generated execution timeline.
  *
- * Returns `{ NULL, 0 }` if `simulation` is NULL or has no initialized timeline.
+ * Returns `{ NULL, 0 }` if `simulation` is NULL or not initialized.
  * The returned view is borrowed and remains valid until the timeline buffer is
  * modified (which may reallocate) or simulation_destroy() is called.
  *
@@ -161,14 +169,15 @@ Timeline simulation_get_timeline(const Simulation *simulation);
 /**
  * @brief Retrieve a read-only view of the simulation's runtime processes.
  *
- * If `count` is non-NULL, sets `*count` to 0 on failure and to
- * `simulation->process_count` on success. The returned pointer is borrowed and
- * remains valid until simulation_destroy() is called.
+ * If `count` is non-NULL, sets `*count` to 0 on failure (or when
+ * `process_count == 0`) and to `simulation->process_count` on success. The
+ * returned pointer is borrowed and remains valid until simulation_destroy() is
+ * called.
  *
  * @param simulation Simulation instance.
  * @param count      Optional output parameter receiving the process count.
  * @return Pointer to the read-only Process array, or NULL if `simulation` is
- *         NULL or uninitialized.
+ *         NULL, uninitialized, or has `process_count == 0`.
  */
 const Process *simulation_get_processes(
     const Simulation *simulation,

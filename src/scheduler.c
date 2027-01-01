@@ -35,7 +35,8 @@ SchedulerStatus scheduler_init(
         ops->destroy == NULL ||
         ops->on_process_ready == NULL ||
         ops->select_next == NULL ||
-        ops->should_preempt == NULL)
+        ops->should_preempt == NULL ||
+        ops->max_run_duration == NULL)
     {
         return SCHEDULER_INVALID_ARGUMENT;
     }
@@ -162,4 +163,32 @@ bool scheduler_should_preempt(
         running_process,
         current_time,
         remaining_time);
+}
+
+SchedulerStatus scheduler_max_run_duration(
+    Scheduler *scheduler,
+    const Process *running_process,
+    int64_t current_time,
+    int64_t remaining_time,
+    int64_t *duration)
+{
+    int64_t result = 0;
+    if (scheduler == NULL ||
+        scheduler->ops == NULL ||
+        scheduler->ops->max_run_duration == NULL ||
+        running_process == NULL ||
+        duration == NULL ||
+        current_time < 0 ||
+        remaining_time <= 0)
+    {
+        return SCHEDULER_INVALID_ARGUMENT;
+    }
+    *duration = 0;
+    result = scheduler->ops->max_run_duration(scheduler->state, running_process, current_time, remaining_time);
+    if (result <= 0 || result > remaining_time)
+        return SCHEDULER_ERROR;
+
+    *duration = result;
+
+    return SCHEDULER_OK;
 }
