@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install GCC 14 (for -std=c23)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-14
+
+      - name: Verify compiler version
+        run: gcc-14 --version
+
+      - name: Build project with strict flags
+        run: make CC=gcc-14
+
+      - name: Check headers are self-contained
+        run: |
+          set -euo pipefail
+          for h in include/*.h; do
+            echo "Checking $h"
+            gcc-14 -Iinclude -std=c23 -Wall -Wextra -Werror -Wpedantic -x c -fsyntax-only "$h"
+          done
+
+      - name: Smoke run binary
+        run: ./build/scheduler
